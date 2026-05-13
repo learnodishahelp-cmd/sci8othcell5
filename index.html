@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Cellular Respiration | କୋଷୀୟ ଶ୍ୱସନ | Flip Cards & Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Oriya', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .mobile-frame {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            box-shadow: 0 30px 50px rgba(80, 50, 20, 0.22);
+            padding: 18px 14px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border: 1px solid rgba(200, 140, 60, 0.4);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 8px;
+        }
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #e65100;
+            background: rgba(255, 224, 178, 0.8);
+            padding: 6px 16px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .page-indicator {
+            background: #fff3e0;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-weight: 600;
+            color: #bf360c;
+            font-size: 0.9rem;
+        }
+        .lang-toggle {
+            display: flex;
+            gap: 6px;
+        }
+        .lang-btn {
+            background: #ffe0b2;
+            border: none;
+            color: #bf360c;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lang-btn.active {
+            background: #e65100;
+            color: white;
+            box-shadow: 0 2px 8px rgba(230, 81, 0, 0.4);
+        }
+        .card {
+            background: #fffffffa;
+            border-radius: 32px;
+            padding: 20px 16px;
+            box-shadow: 0 12px 28px rgba(80, 50, 20, 0.1);
+            border: 1px solid #ffcc80;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+        .page {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .page.active {
+            display: flex;
+        }
+        .video-thumb-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            cursor: pointer;
+            background: #000;
+        }
+        .video-thumb-container img {
+            width: 100%;
+            display: block;
+        }
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 0, 0, 0.85);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .play-overlay::after {
+            content: '';
+            border: 14px solid transparent;
+            border-left: 24px solid white;
+            margin-left: 4px;
+        }
+        .watch-btn {
+            background: #ff0000;
+            color: white;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 32px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(255,0,0,0.3);
+        }
+        .watch-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+        .flip-container {
+            perspective: 1000px;
+            margin-bottom: 10px;
+        }
+        .flipper {
+            position: relative;
+            width: 100%;
+            height: 120px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flipper.flipped {
+            transform: rotateY(180deg);
+        }
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .front {
+            background: #fff8e1;
+            border-left: 6px solid #e65100;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #bf360c;
+        }
+        .back {
+            background: #fff3e0;
+            border-right: 6px solid #ef6c00;
+            transform: rotateY(180deg);
+            font-family: 'Noto Sans Oriya', sans-serif;
+            font-size: 0.9rem;
+            color: #bf360c;
+            font-weight: 500;
+        }
+        .flip-instruction {
+            font-size: 0.65rem;
+            color: #999;
+            margin-top: 2px;
+        }
+        .quiz-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #bf360c;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-btn {
+            background: #fff3e0;
+            border: 2px solid #ffcc80;
+            border-radius: 18px;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-btn.selected {
+            background: #ffe0b2;
+            border-color: #e65100;
+            font-weight: 700;
+        }
+        .option-btn.correct {
+            background: #c8e6c9;
+            border-color: #2e7d32;
+        }
+        .option-btn.incorrect {
+            background: #ffcdd2;
+            border-color: #c62828;
+        }
+        .score-box {
+            display: flex;
+            justify-content: space-between;
+            background: #fff3e0;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-weight: 600;
+            color: #bf360c;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .nav-btn {
+            background: linear-gradient(135deg, #ef6c00, #bf360c);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 11px 16px;
+            border-radius: 32px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(191, 54, 12, 0.3);
+            transition: 0.2s;
+        }
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+        .nav-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            background: #888;
+        }
+        .restart-btn {
+            background: linear-gradient(135deg, #ffa726, #ef6c00);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .flashcard-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="mobile-frame">
+    <div class="header">
+        <h1>⚡ Cell Respiration</h1>
+        <div class="page-indicator" id="pageTitle">Video</div>
+    </div>
+
+    <div id="langToggles" class="lang-toggle hidden">
+        <button class="lang-btn active" id="langEn">English</button>
+        <button class="lang-btn" id="langOd">ଓଡ଼ିଆ</button>
+    </div>
+
+    <div class="card">
+        <!-- Video Page -->
+        <div id="videoPage" class="page active">
+            <div class="video-thumb-container" onclick="window.open('https://www.youtube.com/watch?v=pNzFYBA2Ofg', '_blank')">
+                <img src="https://img.youtube.com/vi/pNzFYBA2Ofg/maxresdefault.jpg" alt="Cellular Respiration" onerror="this.src='https://img.youtube.com/vi/pNzFYBA2Ofg/hqdefault.jpg'">
+                <div class="play-overlay"></div>
+            </div>
+            <a href="https://www.youtube.com/watch?v=pNzFYBA2Ofg" target="_blank" class="watch-btn">
+                <svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                Watch Video on YouTube
+            </a>
+            <div style="text-align:center; background:#fff3e0; padding:10px; border-radius:20px;">
+                <span style="font-family:'Noto Sans Oriya';">କୋଷୀୟ ଶ୍ୱସନ – 3D ଆନିମେସନ |</span> Glycolysis, Krebs Cycle & Electron Transport
+            </div>
+        </div>
+
+        <!-- Flip Card Page -->
+        <div id="conceptPage" class="page">
+            <div style="font-weight:700; text-align:center; font-size:1rem;">🔁 Tap cards to flip – English ↔ Odia</div>
+            <div class="flashcard-grid" id="flashcardContainer"></div>
+        </div>
+
+        <!-- MCQ Page -->
+        <div id="mcqPage" class="page">
+            <div class="score-box">
+                <span>MCQ: <span id="mcqScoreDisplay">0</span>/30</span>
+                <span>Q <span id="mcqCurrentQ">1</span>/30</span>
+            </div>
+            <div id="mcqQuestionContainer">
+                <div class="quiz-question" id="mcqQuestionText"></div>
+                <div class="options" id="mcqOptions"></div>
+            </div>
+            <div class="nav-buttons" id="mcqNav">
+                <button class="nav-btn" id="mcqNextBtn" disabled>Next ▶</button>
+                <button class="nav-btn restart-btn" id="mcqRestartBtn">↺ Restart</button>
+            </div>
+            <div id="mcqResult" class="hidden" style="text-align:center; padding:20px;">
+                <h3 style="color:#bf360c;">🎉 MCQ Completed!</h3>
+                <p style="font-size:1.3rem;">Score: <strong><span id="mcqFinalScore"></span>/30</strong></p>
+                <button class="nav-btn" id="mcqAgainBtn">Try Again</button>
+            </div>
+        </div>
+
+        <!-- HOT Page -->
+        <div id="hotPage" class="page">
+            <div class="score-box">
+                <span>HOT: <span id="hotScoreDisplay">0</span>/20</span>
+                <span>Q <span id="hotCurrentQ">1</span>/20</span>
+            </div>
+            <div id="hotQuestionContainer">
+                <div class="quiz-question" id="hotQuestionText"></div>
+                <div class="options" id="hotOptions"></div>
+            </div>
+            <div class="nav-buttons" id="hotNav">
+                <button class="nav-btn" id="hotNextBtn" disabled>Next ▶</button>
+                <button class="nav-btn restart-btn" id="hotRestartBtn">↺ Restart</button>
+            </div>
+            <div id="hotResult" class="hidden" style="text-align:center; padding:20px;">
+                <h3 style="color:#bf360c;">🧠 HOT Completed!</h3>
+                <p style="font-size:1.3rem;">Score: <strong><span id="hotFinalScore"></span>/20</strong></p>
+                <button class="nav-btn" id="hotAgainBtn">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevPageBtn" disabled>◀ Previous</button>
+        <button class="nav-btn" id="nextPageBtn">Next ▶</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    const DATA = {
+        english: {
+            concepts: [
+                { eng:"Cellular Respiration", odia:"କୋଷୀୟ ଶ୍ୱସନ – ଖାଦ୍ୟରୁ ଶକ୍ତି (ATP) ଉତ୍ପାଦନ କରୁଥିବା ପ୍ରକ୍ରିୟା |" },
+                { eng:"Overall Equation", odia:"C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP – ଗ୍ଲୁକୋଜ ଓ ଅମ୍ଳଜାନରୁ କାର୍ବନ ଡାଇଅକ୍ସାଇଡ, ଜଳ ଓ ଶକ୍ତି |" },
+                { eng:"Glycolysis", odia:"ଗ୍ଲାଇକୋଲାଇସିସ – ସାଇଟୋପ୍ଲାଜମରେ ଗ୍ଲୁକୋଜ ଭାଙ୍ଗି 2 ପାଇରୁଭେଟ, 2 ATP ଓ 2 NADH ତିଆରି |" },
+                { eng:"Pyruvate Oxidation", odia:"ପାଇରୁଭେଟ ଜାରଣ – ମାଇଟୋକଣ୍ଡ୍ରିଆ ମଧ୍ୟକୁ ଯାଇ ଆସେଟାଇଲ-CoA ରେ ପରିଣତ, CO₂ ଓ NADH ନିର୍ଗତ |" },
+                { eng:"Krebs Cycle", odia:"କ୍ରେବସ ଚକ୍ର – ମାଇଟୋକଣ୍ଡ୍ରିଆ ମ୍ୟାଟ୍ରିକ୍ସରେ; ପ୍ରତି ଗ୍ଲୁକୋଜରୁ 2 ATP, 6 NADH, 2 FADH₂, 4 CO₂ |" },
+                { eng:"Electron Transport Chain", odia:"ଇଲେକ୍ଟ୍ରନ ପରିବହନ ଶୃଙ୍ଖଳ – ଆଭ୍ୟନ୍ତରୀଣ ମାଇଟୋକଣ୍ଡ୍ରିଆ ପରଦାରେ; NADH ଓ FADH₂ ରୁ ଇଲେକ୍ଟ୍ରନ ପରିବହନ |" },
+                { eng:"Chemiosmosis", odia:"କେମିଓସମୋସିସ – H⁺ ଆୟନ ପ୍ରବାହ ATP ସିନ୍ଥେଜ ଘୁରାଇ ATP ତିଆରି କରେ |" },
+                { eng:"Oxygen – Final Acceptor", odia:"ଅମ୍ଳଜାନ – ଶେଷ ଇଲେକ୍ଟ୍ରନ ଗ୍ରହଣକାରୀ; ଜଳ ଗଠନ କରେ |" },
+                { eng:"Total ATP Yield", odia:"ମୋଟ ATP – ଗୋଟିଏ ଗ୍ଲୁକୋଜରୁ ପ୍ରାୟ 36–38 ATP (ସବୁ ପର୍ଯ୍ୟାୟରୁ) |" },
+                { eng:"Aerobic Respiration", odia:"ସଅମ୍ଳଜାନ ଶ୍ୱସନ – ଅମ୍ଳଜାନ ଥିଲେ ଗ୍ଲାଇକୋଲାଇସିସ + କ୍ରେବସ + ETC; ଅଧିକ ATP |" },
+                { eng:"Anaerobic Respiration", odia:"ଅନମ୍ଳଜାନ ଶ୍ୱସନ – ଅମ୍ଳଜାନ ନଥିଲେ କେବଳ ଗ୍ଲାଇକୋଲାଇସିସ; କମ ATP |" },
+                { eng:"Lactic Acid Fermentation", odia:"ଲାକ୍ଟିକ ଏସିଡ କିଣ୍ଵନ – ମାଂସପେଶୀରେ ପାଇରୁଭେଟରୁ ଲାକ୍ଟିକ ଏସିଡ; NAD⁺ ପୁନଃଚକ୍ରଣ |" },
+                { eng:"Alcoholic Fermentation", odia:"ଆଲକୋହଲ କିଣ୍ଵନ – ୟୀଷ୍ଟରେ ପାଇରୁଭେଟରୁ ଇଥାନଲ ଓ CO₂; ପାଉଁରୁଟି ତିଆରି |" },
+                { eng:"Mitochondria", odia:"ମାଇଟୋକଣ୍ଡ୍ରିଆ – କୋଷର ଶକ୍ତିଶାଳା; ଅଧିକାଂଶ ATP ଏଠାରେ ତିଆରି |" },
+                { eng:"ATP – Energy Currency", odia:"ATP – କୋଷର ଶକ୍ତି ମୁଦ୍ରା; ADP + Pi → ATP |" }
+            ],
+            mcq: [
+                { q:"What is the overall purpose of cellular respiration?", opts:["To produce glucose","To convert food into ATP energy","To make oxygen","To digest proteins"], ans:1 },
+                { q:"The overall equation for aerobic respiration is:", opts:["CO₂+H₂O→Glucose+O₂","Glucose+O₂→CO₂+H₂O+ATP","ATP→Glucose+O₂","Glucose→Lactic acid"], ans:1 },
+                { q:"Where does glycolysis take place?", opts:["Mitochondria","Nucleus","Cytoplasm","Cell membrane"], ans:2 },
+                { q:"Glycolysis breaks glucose into:", opts:["2 acetyl-CoA","2 pyruvate","6 CO₂","Lactic acid"], ans:1 },
+                { q:"Net ATP gain from glycolysis per glucose:", opts:["4 ATP","2 ATP","36 ATP","0 ATP"], ans:1 },
+                { q:"Glycolysis also produces:", opts:["2 FADH₂","2 NADH","6 NADH","1 ATP"], ans:1 },
+                { q:"Does glycolysis require oxygen?", opts:["Yes","No","Only sometimes","Only in plants"], ans:1 },
+                { q:"Pyruvate oxidation occurs in the:", opts:["Cytoplasm","Mitochondrial matrix","Inner membrane","Nucleus"], ans:1 },
+                { q:"Pyruvate is converted into ____ before entering the Krebs cycle.", opts:["Glucose","Acetyl-CoA","Lactic acid","Ethanol"], ans:1 },
+                { q:"The Krebs cycle takes place in the:", opts:["Cytoplasm","Mitochondrial matrix","Inner membrane","Cell membrane"], ans:1 },
+                { q:"Per glucose, the Krebs cycle produces:", opts:["2 ATP, 6 NADH, 2 FADH₂","4 ATP only","36 ATP","2 pyruvate"], ans:0 },
+                { q:"How many CO₂ molecules are released in the Krebs cycle per glucose?", opts:["2","4","6","1"], ans:1 },
+                { q:"The electron transport chain is located in the:", opts:["Cytoplasm","Mitochondrial matrix","Inner mitochondrial membrane","Outer membrane"], ans:2 },
+                { q:"What is the final electron acceptor in the ETC?", opts:["NAD⁺","FAD","Oxygen","CO₂"], ans:2 },
+                { q:"When oxygen accepts electrons, it forms:", opts:["CO₂","Water","ATP","NADH"], ans:1 },
+                { q:"ATP synthase makes ATP using energy from:", opts:["Glucose","Proton (H⁺) gradient","Sunlight","CO₂"], ans:1 },
+                { q:"Most ATP in cellular respiration comes from:", opts:["Glycolysis","Krebs cycle","Electron transport chain","Fermentation"], ans:2 },
+                { q:"Total ATP per glucose in aerobic respiration:", opts:["2","4","36-38","100"], ans:2 },
+                { q:"In absence of oxygen, animal cells perform:", opts:["Krebs cycle","Lactic acid fermentation","Alcoholic fermentation","ETC"], ans:1 },
+                { q:"Yeast in absence of oxygen performs:", opts:["Lactic acid fermentation","Alcoholic fermentation","Krebs cycle","ETC"], ans:1 },
+                { q:"Fermentation produces how many ATP per glucose?", opts:["36","38","2","0"], ans:2 },
+                { q:"Which process is common to both aerobic and anaerobic respiration?", opts:["Krebs cycle","Glycolysis","ETC","Pyruvate oxidation"], ans:1 },
+                { q:"The 'powerhouse' of the cell is:", opts:["Nucleus","Ribosome","Mitochondria","Golgi body"], ans:2 },
+                { q:"NADH and FADH₂ carry:", opts:["Oxygen","Electrons","Glucose","CO₂"], ans:1 },
+                { q:"The Krebs cycle is also called:", opts:["Calvin cycle","Citric acid cycle","Glycolysis","ETC"], ans:1 },
+                { q:"During intense exercise, muscles produce:", opts:["Ethanol","Lactic acid","Glucose","Oxygen"], ans:1 },
+                { q:"The purpose of fermentation is to regenerate:", opts:["ATP","NAD⁺","Glucose","Oxygen"], ans:1 },
+                { q:"Which stage produces the most NADH?", opts:["Glycolysis","Pyruvate oxidation","Krebs cycle","ETC"], ans:2 },
+                { q:"Chemiosmosis involves the flow of:", opts:["Electrons","Protons (H⁺)","Glucose","NADH"], ans:1 },
+                { q:"The inner mitochondrial membrane is folded into:", opts:["Cilia","Cristae","Matrix","Stroma"], ans:1 }
+            ],
+            hot: [
+                { q:"If glycolysis were blocked, a cell could not produce any ATP. True or False?", opts:["True, glycolysis is the only source","False, Krebs & ETC also produce ATP","True only in plants","Not sure"], ans:1 },
+                { q:"Why does the Krebs cycle turn twice per glucose molecule?", opts:["It needs more energy","One glucose yields 2 pyruvate → 2 acetyl-CoA","It only turns once","Oxygen is limited"], ans:1 },
+                { q:"A poison blocks ATP synthase. What happens to the proton gradient?", opts:["It disappears","It builds up and ETC eventually stops","Nothing changes","ATP production increases"], ans:1 },
+                { q:"If oxygen is suddenly removed during aerobic respiration, what stops first?", opts:["Glycolysis","Krebs cycle","Electron transport chain","Pyruvate oxidation"], ans:2 },
+                { q:"How many ATP would a cell make from one glucose if only glycolysis and Krebs cycle worked?", opts:["2","4","About 36","Zero"], ans:1 },
+                { q:"Why do muscle cells switch to lactic acid fermentation during heavy exercise?", opts:["More ATP is made","Oxygen cannot be delivered fast enough","Glucose is absent","Krebs cycle is faster"], ans:1 },
+                { q:"Bread dough rises because yeast produces:", opts:["Lactic acid","CO₂ gas","Oxygen","Water"], ans:1 },
+                { q:"What would happen if NAD⁺ were not regenerated during fermentation?", opts:["Glycolysis would stop","More ATP produced","Krebs cycle speeds up","ETC continues"], ans:0 },
+                { q:"Why is the inner mitochondrial membrane highly folded?", opts:["To store glucose","To increase surface area for ETC & ATP synthase","To trap oxygen","To hold DNA"], ans:1 },
+                { q:"How is cellular respiration related to breathing?", opts:["They are the same","Breathing provides O₂ needed for respiration","Breathing makes glucose","No connection"], ans:1 },
+                { q:"A mitochondrial disease affects ETC. Which cells would suffer most?", opts:["Skin cells","Muscle cells","Red blood cells","Bone cells"], ans:1 },
+                { q:"Why do red blood cells rely only on glycolysis for energy?", opts:["They have many mitochondria","They lack mitochondria","They have extra oxygen","They use fermentation"], ans:1 },
+                { q:"If a cell produces 4 CO₂ molecules, how many glucose molecules were fully respired?", opts:["1","2","4","Cannot tell"], ans:0 },
+                { q:"Which step is considered the 'point of no return' for aerobic respiration?", opts:["Glycolysis","Pyruvate oxidation","Krebs cycle","ETC"], ans:1 },
+                { q:"Why is aerobic respiration more efficient than anaerobic?", opts:["It uses glucose faster","It fully oxidizes glucose, extracting more energy","It produces lactic acid","It needs less oxygen"], ans:1 },
+                { q:"Cyanide blocks ETC complex IV. What immediate effect occurs?", opts:["Glycolysis stops","Oxygen cannot accept electrons, ATP production halts","Glucose breaks down","CO₂ increases"], ans:1 },
+                { q:"In what way is the Krebs cycle a 'cycle'?", opts:["It produces glucose","The starting molecule (oxaloacetate) is regenerated","It only runs once","It needs oxygen"], ans:1 },
+                { q:"Why doesn't fermentation produce more than 2 ATP?", opts:["No oxygen to run ETC","No glucose","No NAD⁺","Enzymes are absent"], ans:0 },
+                { q:"Plants perform cellular respiration. When does this happen?", opts:["Only at night","Only during day","All the time","Never"], ans:2 },
+                { q:"What evidence shows mitochondria evolved from bacteria?", opts:["They have no DNA","They have their own DNA and ribosomes","They make glucose","They lack membranes"], ans:1 }
+            ]
+        },
+        odia: {
+            concepts: [],
+            mcq: [
+                { q:"କୋଷୀୟ ଶ୍ୱସନର ମୁଖ୍ୟ ଉଦ୍ଦେଶ୍ୟ କ'ଣ?", opts:["ଗ୍ଲୁକୋଜ ତିଆରି","ଖାଦ୍ୟକୁ ATP ଶକ୍ତିରେ ପରିଣତ","ଅମ୍ଳଜାନ ତିଆରି","ପ୍ରୋଟିନ ପାଚନ"], ans:1 },
+                { q:"ସଅମ୍ଳଜାନ ଶ୍ୱସନର ସମୀକରଣ:", opts:["CO₂+H₂O→Glucose+O₂","Glucose+O₂→CO₂+H₂O+ATP","ATP→Glucose+O₂","Glucose→Lactic acid"], ans:1 },
+                { q:"ଗ୍ଲାଇକୋଲାଇସିସ କେଉଁଠାରେ ହୁଏ?", opts:["ମାଇଟୋକଣ୍ଡ୍ରିଆ","ନ୍ୟୁକ୍ଲିୟସ","ସାଇଟୋପ୍ଲାଜମ","କୋଷପରଦା"], ans:2 },
+                { q:"ଗ୍ଲାଇକୋଲାଇସିସ ଗ୍ଲୁକୋଜକୁ କ'ଣରେ ପରିଣତ କରେ?", opts:["2 ଆସେଟାଇଲ-CoA","2 ପାଇରୁଭେଟ","6 CO₂","ଲାକ୍ଟିକ ଏସିଡ"], ans:1 },
+                { q:"ପ୍ରତି ଗ୍ଲୁକୋଜରୁ ଗ୍ଲାଇକୋଲାଇସିସରେ ନିଟ ATP ଲାଭ:", opts:["4 ATP","2 ATP","36 ATP","0 ATP"], ans:1 },
+                { q:"ଗ୍ଲାଇକୋଲାଇସିସ ଆଉ କ'ଣ ଉତ୍ପାଦନ କରେ?", opts:["2 FADH₂","2 NADH","6 NADH","1 ATP"], ans:1 },
+                { q:"ଗ୍ଲାଇକୋଲାଇସିସ ପାଇଁ ଅମ୍ଳଜାନ ଲୋଡ଼ା?", opts:["ହଁ","ନା","ବେଳେବେଳେ","କେବଳ ଉଦ୍ଭିଦ"], ans:1 },
+                { q:"ପାଇରୁଭେଟ ଜାରଣ କେଉଁଠି ହୁଏ?", opts:["ସାଇଟୋପ୍ଲାଜମ","ମାଇଟୋ ମ୍ୟାଟ୍ରିକ୍ସ","ଆଭ୍ୟନ୍ତରୀଣ ପରଦା","ନ୍ୟୁକ୍ଲିୟସ"], ans:1 },
+                { q:"କ୍ରେବସ ଚକ୍ର ପୂର୍ବରୁ ପାଇରୁଭେଟ ____ ରେ ପରିଣତ ହୁଏ |", opts:["ଗ୍ଲୁକୋଜ","ଆସେଟାଇଲ-CoA","ଲାକ୍ଟିକ ଏସିଡ","ଇଥାନଲ"], ans:1 },
+                { q:"କ୍ରେବସ ଚକ୍ର କେଉଁଠି ହୁଏ?", opts:["ସାଇଟୋପ୍ଲାଜମ","ମାଇଟୋ ମ୍ୟାଟ୍ରିକ୍ସ","ଆଭ୍ୟନ୍ତରୀଣ ପରଦା","କୋଷପରଦା"], ans:1 },
+                { q:"ପ୍ରତି ଗ୍ଲୁକୋଜ, କ୍ରେବସ ଚକ୍ର ଉତ୍ପାଦନ:", opts:["2 ATP, 6 NADH, 2 FADH₂","କେବଳ 4 ATP","36 ATP","2 ପାଇରୁଭେଟ"], ans:0 },
+                { q:"କ୍ରେବସ ଚକ୍ରରେ ପ୍ରତି ଗ୍ଲୁକୋଜ କେତୋଟି CO₂?", opts:["2","4","6","1"], ans:1 },
+                { q:"ETC କେଉଁଠାରେ ଅବସ୍ଥିତ?", opts:["ସାଇଟୋପ୍ଲାଜମ","ମ୍ୟାଟ୍ରିକ୍ସ","ଆଭ୍ୟନ୍ତରୀଣ ମାଇଟୋ ପରଦା","ବାହ୍ୟ ପରଦା"], ans:2 },
+                { q:"ETC ରେ ଶେଷ ଇଲେକ୍ଟ୍ରନ ଗ୍ରହଣକାରୀ?", opts:["NAD⁺","FAD","ଅମ୍ଳଜାନ","CO₂"], ans:2 },
+                { q:"ଅମ୍ଳଜାନ ଇଲେକ୍ଟ୍ରନ ଗ୍ରହଣ କଲେ କ'ଣ ଗଠିତ ହୁଏ?", opts:["CO₂","ଜଳ","ATP","NADH"], ans:1 },
+                { q:"ATP ସିନ୍ଥେଜ ATP ତିଆରି ପାଇଁ କେଉଁ ଶକ୍ତି ବ୍ୟବହାର କରେ?", opts:["ଗ୍ଲୁକୋଜ","H⁺ ଗ୍ରାଡିଏଣ୍ଟ","ସୂର୍ଯ୍ୟାଲୋକ","CO₂"], ans:1 },
+                { q:"ସର୍ବାଧିକ ATP କେଉଁ ପର୍ଯ୍ୟାୟରୁ ମିଳେ?", opts:["ଗ୍ଲାଇକୋଲାଇସିସ","କ୍ରେବସ","ETC","କିଣ୍ଵନ"], ans:2 },
+                { q:"ସଅମ୍ଳଜାନ ଶ୍ୱସନ: ମୋଟ ATP ପ୍ରତି ଗ୍ଲୁକୋଜ:", opts:["2","4","36-38","100"], ans:2 },
+                { q:"ଅମ୍ଳଜାନ ନଥିଲେ ପ୍ରାଣୀ କୋଷ କ'ଣ କରେ?", opts:["କ୍ରେବସ","ଲାକ୍ଟିକ ଏସିଡ କିଣ୍ଵନ","ଆଲକୋହଲ","ETC"], ans:1 },
+                { q:"ୟୀଷ୍ଟ ଅମ୍ଳଜାନ ନଥିଲେ:", opts:["ଲାକ୍ଟିକ","ଆଲକୋହଲ କିଣ୍ଵନ","କ୍ରେବସ","ETC"], ans:1 },
+                { q:"କିଣ୍ଵନ ପ୍ରତି ଗ୍ଲୁକୋଜରେ ATP:", opts:["36","38","2","0"], ans:2 },
+                { q:"ଉଭୟ ସଅମ୍ଳଜାନ ଓ ଅନମ୍ଳଜାନରେ ସାଧାରଣ:", opts:["କ୍ରେବସ","ଗ୍ଲାଇକୋଲାଇସିସ","ETC","ପାଇରୁଭେଟ"], ans:1 },
+                { q:"କୋଷର 'ଶକ୍ତିଶାଳା':", opts:["ନ୍ୟୁକ୍ଲି","ରାଇବୋ","ମାଇଟୋ","ଗଲଜି"], ans:2 },
+                { q:"NADH ଓ FADH₂ ବହନ କରନ୍ତି:", opts:["ଅମ୍ଳଜାନ","ଇଲେକ୍ଟ୍ରନ","ଗ୍ଲୁକୋଜ","CO₂"], ans:1 },
+                { q:"କ୍ରେବସ ଚକ୍ରର ଅନ୍ୟ ନାମ:", opts:["କାଲଭିନ","ସାଇଟ୍ରିକ ଏସିଡ","ଗ୍ଲାଇକୋ","ETC"], ans:1 },
+                { q:"ଅତ୍ୟଧିକ ବ୍ୟାୟାମ ବେଳେ ମାଂସପେଶୀ:", opts:["ଇଥାନଲ","ଲାକ୍ଟିକ ଏସିଡ","ଗ୍ଲୁକୋଜ","ଅମ୍ଳଜାନ"], ans:1 },
+                { q:"କିଣ୍ଵନର ଉଦ୍ଦେଶ୍ୟ:", opts:["ATP","NAD⁺","ଗ୍ଲୁକୋଜ","ଅମ୍ଳଜାନ"], ans:1 },
+                { q:"କେଉଁ ପର୍ଯ୍ୟାୟ ସବୁଠୁ ଅଧିକ NADH ଦିଏ?", opts:["ଗ୍ଲାଇକୋ","ପାଇରୁ","କ୍ରେବସ","ETC"], ans:2 },
+                { q:"କେମିଓସମୋସିସ: ପ୍ରବାହ:", opts:["ଇଲେକ୍ଟ୍ରନ","ପ୍ରୋଟନ (H⁺)","ଗ୍ଲୁକୋଜ","NADH"], ans:1 },
+                { q:"ଆଭ୍ୟନ୍ତରୀଣ ମାଇଟୋ ପରଦାର ଭାଙ୍ଗ:", opts:["ସିଲିଆ","କ୍ରିଷ୍ଟି","ମ୍ୟାଟ୍ରିକ୍ସ","ଷ୍ଟ୍ରୋମା"], ans:1 }
+            ],
+            hot: [
+                { q:"ଗ୍ଲାଇକୋଲାଇସିସ ବନ୍ଦ ହେଲେ ATP ତିଆରି ସମ୍ପୂର୍ଣ୍ଣ ବନ୍ଦ? ଠିକ ନା ଭୁଲ?", opts:["ଠିକ","ଭୁଲ, କ୍ରେବସ ଓ ETC","ଉଦ୍ଭିଦ","ଜଣାନାହିଁ"], ans:1 },
+                { q:"ପ୍ରତି ଗ୍ଲୁକୋଜ ପାଇଁ କ୍ରେବସ ଚକ୍ର ଦୁଇଥର କାହିଁକି?", opts:["ଅଧିକ","2 ପାଇରୁ=2 ଆସେଟାଇଲ-CoA","ଥରେ","ଅମ୍ଳ"], ans:1 },
+                { q:"ATP ସିନ୍ଥେଜ ବିଷାକ୍ତ। H⁺ ଗ୍ରାଡିଏଣ୍ଟ?", opts:["ହଜେ","ଜମା, ETC ବନ୍ଦ","ପରି","ATP"], ans:1 },
+                { q:"ହଠାତ ଅମ୍ଳଜାନ ନଥିଲେ ପ୍ରଥମେ କ'ଣ ବନ୍ଦ?", opts:["ଗ୍ଲାଇ","କ୍ରେ","ETC","ପାଇ"], ans:2 },
+                { q:"କେବଳ ଗ୍ଲାଇ+କ୍ରେବସ: ATP?", opts:["2","4","36","0"], ans:1 },
+                { q:"ଅତ୍ୟଧିକ ବ୍ୟାୟାମ: ଲାକ୍ଟିକ କାହିଁକି?", opts:["ATP","ଅମ୍ଳଜାନ","ଗ୍ଲୁ","କ୍ରେ"], ans:1 },
+                { q:"ପାଉଁରୁଟି ଫୁଲେ:", opts:["ଲାକ୍ଟି","CO₂","O₂","ଜଳ"], ans:1 },
+                { q:"NAD⁺ ପୁନଃଚକ୍ରଣ ନହେଲେ?", opts:["ଗ୍ଲାଇ","ATP","କ୍ରେ","ETC"], ans:0 },
+                { q:"ଆଭ୍ୟନ୍ତରୀଣ ପରଦା ଭାଙ୍ଗ?", opts:["ଗ୍ଲୁ","ପୃଷ୍ଠ","O₂","DNA"], ans:1 },
+                { q:"ଶ୍ୱାସକ୍ରିୟା ଓ କୋଷୀୟ ଶ୍ୱସନ?", opts:["ସମ","ଶ୍ୱାସ O₂","ଗ୍ଲୁ","ନା"], ans:1 },
+                { q:"ETC ରୋଗ: କେଉଁ କୋଷ?", opts:["ଚ","ମାଂସ","ରକ୍ତ","ହ"], ans:1 },
+                { q:"RBC: କେବଳ ଗ୍ଲାଇ?", opts:["ମାଇ","ମାଇଟୋ","O₂","କି"], ans:1 },
+                { q:"4 CO₂ → ?", opts:["1","2","4","?"], ans:0 },
+                { q:"'no return' ?", opts:["ଗ୍ଲା","ପା","କ୍ରେ","ETC"], ans:1 },
+                { q:"ସଅମ୍ଳ > ଅନମ୍ଳ?", opts:["ଦ୍ରୁ","ସମ୍ପୂ","ଲା","O₂"], ans:1 },
+                { q:"ସିଆନାଇଡ ETC:", opts:["ଗ୍ଲା","O₂, ATP","ଗ୍ଲୁ","CO₂"], ans:1 },
+                { q:"ଚକ୍ର 'ଚକ୍ର'?", opts:["ଗ୍ଲୁ","ପୁନ","ଥ","O₂"], ans:1 },
+                { q:"କିଣ୍ଵନ >2?", opts:["O₂","ଗ୍ଲୁ","NAD","ଏନ"], ans:0 },
+                { q:"ଉଦ୍ଭିଦ: କେବେ?", opts:["ରାତି","ଦିନ","ସବୁ","କେବେ"], ans:2 },
+                { q:"ମାଇଟୋ: ଜୀବାଣୁ?", opts:["DNA","DNA+","ଗ୍ଲୁ","ପ"], ans:1 }
+            ]
+        }
+    };
+
+    let currentLang = 'english';
+
+    function renderConcepts() {
+        const grid = document.getElementById('flashcardContainer');
+        grid.innerHTML = '';
+        DATA.english.concepts.forEach(item => {
+            const container = document.createElement('div');
+            container.className = 'flip-container';
+            const flipper = document.createElement('div');
+            flipper.className = 'flipper';
+            const front = document.createElement('div');
+            front.className = 'front';
+            front.innerHTML = `<div>${item.eng}</div><div class="flip-instruction">Tap for Odia</div>`;
+            const back = document.createElement('div');
+            back.className = 'back';
+            back.innerHTML = item.odia;
+            flipper.appendChild(front);
+            flipper.appendChild(back);
+            container.appendChild(flipper);
+            flipper.addEventListener('click', function() { this.classList.toggle('flipped'); });
+            grid.appendChild(container);
+        });
+    }
+
+    class QuizEngine {
+        constructor(type) {
+            this.type = type;
+            this.total = type === 'mcq' ? 30 : 20;
+            this.idx = 0; this.score = 0; this.answered = false; this.active = false;
+            this.el = {
+                score: document.getElementById(`${type}ScoreDisplay`),
+                cur: document.getElementById(`${type}CurrentQ`),
+                qText: document.getElementById(`${type}QuestionText`),
+                opts: document.getElementById(`${type}Options`),
+                next: document.getElementById(`${type}NextBtn`),
+                restart: document.getElementById(`${type}RestartBtn`),
+                resultDiv: document.getElementById(`${type}Result`),
+                final: document.getElementById(`${type}FinalScore`),
+                again: document.getElementById(`${type}AgainBtn`),
+                nav: document.getElementById(`${type}Nav`),
+                container: document.getElementById(`${type}QuestionContainer`)
+            };
+            this.el.next.addEventListener('click', ()=>this.next());
+            this.el.restart.addEventListener('click', ()=>this.restart());
+            this.el.again.addEventListener('click', ()=>this.restart());
+        }
+        get questions() { return DATA[currentLang][this.type]; }
+        start() {
+            this.active = true; this.idx = 0; this.score = 0; this.answered = false;
+            this.el.resultDiv.classList.add('hidden');
+            this.el.nav.classList.remove('hidden');
+            this.el.container.classList.remove('hidden');
+            this.render(); this.el.next.disabled = true;
+            this.el.score.textContent = '0';
+        }
+        render() {
+            const q = this.questions[this.idx];
+            if (!q) { this.showResult(); return; }
+            this.el.qText.textContent = q.q;
+            this.el.opts.innerHTML = ''; this.answered = false; this.el.next.disabled = true;
+            q.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn'; btn.textContent = opt;
+                btn.addEventListener('click', () => this.select(i, btn));
+                this.el.opts.appendChild(btn);
+            });
+            this.el.cur.textContent = this.idx + 1;
+        }
+        select(idx, btn) {
+            if (this.answered) return;
+            this.answered = true;
+            const correct = this.questions[this.idx].ans;
+            const all = this.el.opts.querySelectorAll('.option-btn');
+            all.forEach(b => b.classList.remove('selected','correct','incorrect'));
+            btn.classList.add('selected');
+            if (idx === correct) { btn.classList.add('correct'); this.score++; }
+            else { btn.classList.add('incorrect'); all[correct].classList.add('correct'); }
+            this.el.score.textContent = this.score;
+            this.el.next.disabled = false;
+        }
+        next() { if (!this.answered) return; this.idx++; if (this.idx < this.questions.length) this.render(); else this.showResult(); }
+        showResult() {
+            this.el.container.classList.add('hidden'); this.el.nav.classList.add('hidden');
+            this.el.resultDiv.classList.remove('hidden'); this.el.final.textContent = this.score;
+        }
+        restart() { this.start(); }
+    }
+
+    const mcq = new QuizEngine('mcq');
+    const hot = new QuizEngine('hot');
+
+    const pages = ['video','concept','mcq','hot'];
+    let curPage = 0;
+    const pageDivs = {
+        video: document.getElementById('videoPage'),
+        concept: document.getElementById('conceptPage'),
+        mcq: document.getElementById('mcqPage'),
+        hot: document.getElementById('hotPage')
+    };
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const pageTitle = document.getElementById('pageTitle');
+    const langToggles = document.getElementById('langToggles');
+    const langEn = document.getElementById('langEn');
+    const langOd = document.getElementById('langOd');
+
+    function updateLangUI() {
+        langEn.classList.toggle('active', currentLang === 'english');
+        langOd.classList.toggle('active', currentLang === 'odia');
+    }
+    function switchLanguage(lang) {
+        if (currentLang === lang) return;
+        currentLang = lang; updateLangUI();
+        if (curPage === 2) mcq.restart();
+        else if (curPage === 3) hot.restart();
+    }
+    langEn.addEventListener('click', ()=>switchLanguage('english'));
+    langOd.addEventListener('click', ()=>switchLanguage('odia'));
+
+    function showPage(i) {
+        Object.values(pageDivs).forEach(p => p.classList.remove('active'));
+        pageDivs[pages[i]].classList.add('active');
+        pageTitle.textContent = ['Video','Flip Cards','MCQ (30)','HOT (20)'][i];
+        prevBtn.disabled = i === 0; nextBtn.disabled = i === pages.length-1;
+        langToggles.classList.toggle('hidden', i === 0 || i === 1);
+        if (i === 1) renderConcepts();
+        else if (i === 2 && !mcq.active) mcq.start();
+        else if (i === 3 && !hot.active) hot.start();
+        updateLangUI();
+    }
+    prevBtn.addEventListener('click', ()=>{ if (curPage>0) { curPage--; showPage(curPage); } });
+    nextBtn.addEventListener('click', ()=>{ if (curPage<pages.length-1) { curPage++; showPage(curPage); } });
+    showPage(0);
+})();
+</script>
+</body>
+</html>
